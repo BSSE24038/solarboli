@@ -3,12 +3,20 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isDemoMode } from "@/lib/demo-mode";
 
-/** True when both required Supabase server environment variables are configured. */
+/**
+ * True when real (non-placeholder) Supabase server environment variables are configured.
+ */
 export function hasSupabaseEnv(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim(),
-  );
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !serviceKey) return false;
+  if (
+    url.includes("your-project-ref") ||
+    serviceKey.includes("your-service-role-key")
+  ) {
+    return false;
+  }
+  return url.startsWith("https://") || url.startsWith("http://");
 }
 
 /**
@@ -16,10 +24,7 @@ export function hasSupabaseEnv(): boolean {
  * Returns null when env vars are not configured so callers can fail gracefully.
  */
 export function getSupabaseServerClient(): SupabaseClient | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!url || !serviceKey) {
+  if (!hasSupabaseEnv()) {
     if (!isDemoMode()) {
       console.error(
         "[supabase/server] Supabase env missing and demo mode off: set SOLARBOLI_DEMO_MODE=1 or add Supabase keys",
@@ -27,6 +32,9 @@ export function getSupabaseServerClient(): SupabaseClient | null {
     }
     return null;
   }
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!.trim();
 
   return createClient(url, serviceKey, {
     auth: {
