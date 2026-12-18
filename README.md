@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SolarBoli — Lahore Rooftop Solar Quote Marketplace (Pilot)
 
-## Getting Started
+A reverse marketplace for comparable rooftop solar quotes in Lahore, Pakistan. Built with **Next.js 15 (App Router)**, **TypeScript**, **Tailwind CSS v4**, **Motion**, **Lenis**, **React Hook Form + Zod**, and **Supabase**.
 
-First, run the development server:
+> Pre-launch student-founded pilot project built at Information Technology University (ITU), Lahore.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## Local Development
+
+```powershell
+cd C:\dev\solarboli
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Option A: Demo Mode (no Supabase required)
+Create `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+SOLARBOLI_DEMO_MODE=1
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then run:
 
-## Learn More
+```powershell
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+In Demo Mode (`SOLARBOLI_DEMO_MODE=1`):
+- A thin banner appears above the header: `"Demo version for course presentation. Forms do not store data."`
+- `/request` and `/installers` run full Zod validation, WhatsApp normalization, honeypot, minimum-submit-time (`3s`), and per-IP rate-limit checks, then skip Supabase without logging missing-env errors.
+- Success screens display `"Demo mode: your details were not saved or sent to anyone."`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Option B: Live Pilot Mode (with Supabase)
+1. Run [`supabase/schema.sql`](supabase/schema.sql) in your Supabase **SQL Editor** to create `buyer_requests` and `installer_applications` (with RLS enabled).
+2. Create `.env.local` **without** `SOLARBOLI_DEMO_MODE=1`:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```env
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploying to Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Demo Deployment (for instructor / presentation)
+Only **two** environment variables are needed in Vercel:
+- `NEXT_PUBLIC_SITE_URL` (e.g. your `https://your-app.vercel.app` URL)
+- `SOLARBOLI_DEMO_MODE=1`
+
+Supabase variables are **not required** for demo deployment and can be added later. Never set `E2E_MOCK_DB` or `SOLARBOLI_E2E_*` in Vercel.
+
+See [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md) for the step-by-step demo and live-pilot checklist.
+
+---
+
+## Automated Checks
+
+```powershell
+npx tsc --noEmit
+npm run lint
+npm run test:unit
+npm run test:hygiene
+npm run test:e2e
+npm run build
+```

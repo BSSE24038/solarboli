@@ -1,26 +1,384 @@
 @import "tailwindcss";
 
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not(.light), :root:not(.light) *) {
+      @slot;
+    }
+  }
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core palette — "Lahore sun, editorial clarity" */
+  --paper: #f6f3ec;
+  --paper-elevated: #fbf9f4;
+  --paper-muted: #ece7dc;
+  --ink: #191c1a;
+  --ink-muted: #4a524d;
+  --forest: #1f3a33;
+  --forest-deep: #142822;
+  --solar: #3e7d6b;
+  --solar-ink: #2a5b4d;
+  --gold: #d9a441;
+  --sun-gold: #d9a441;
+  --gold-ink: #8a5f11;
+  --gold-glow: rgba(217, 164, 65, 0.14);
+  --terracotta: #b5483d;
+  --terracotta-ink: #8e3128;
+  --rule: rgba(31, 58, 51, 0.14);
+  --rule-strong: rgba(31, 58, 51, 0.28);
+  --hero-sky-start: #f9f0dc;
+  --hero-sky-end: #f6f3ec;
+  --skyline-stroke: #1f3a33;
+
+  /* Semantic aliases for Tailwind & shadcn-style primitives */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper-elevated);
+  --card-foreground: var(--ink);
+  --popover: var(--paper-elevated);
+  --popover-foreground: var(--ink);
+  --primary: var(--forest);
+  --primary-foreground: #f6f3ec;
+  --secondary: var(--paper-muted);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-muted);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--gold);
+  --accent-foreground: #191c1a;
+  --destructive: var(--terracotta);
+  --destructive-foreground: #f6f3ec;
+  --border: var(--rule);
+  --input: var(--rule-strong);
+  --ring: var(--forest);
+  --radius: 0.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --paper: #0d1512;
+    --paper-elevated: #13201b;
+    --paper-muted: #192923;
+    --ink: #efece4;
+    --ink-muted: #aab6b0;
+    --forest: #1f3a33;
+    --forest-deep: #09100e;
+    --solar: #4e9883;
+    --solar-ink: #72baa5;
+    --gold: #e5b75c;
+    --sun-gold: #e5b75c;
+    --gold-ink: #e5b75c;
+    --gold-glow: rgba(229, 183, 92, 0.18);
+    --terracotta: #d96b60;
+    --terracotta-ink: #f0948b;
+    --rule: rgba(239, 236, 228, 0.14);
+    --rule-strong: rgba(239, 236, 228, 0.28);
+    --hero-sky-start: #091310;
+    --hero-sky-end: #1c2219;
+    --skyline-stroke: #6ca895;
+
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card: var(--paper-elevated);
+    --card-foreground: var(--ink);
+    --popover: var(--paper-elevated);
+    --popover-foreground: var(--ink);
+    --primary: #e5b75c;
+    --primary-foreground: #0d1512;
+    --secondary: var(--paper-muted);
+    --secondary-foreground: var(--ink);
+    --muted: var(--paper-muted);
+    --muted-foreground: var(--ink-muted);
+    --accent: var(--gold);
+    --accent-foreground: #0d1512;
+    --destructive: var(--terracotta);
+    --destructive-foreground: #0d1512;
+    --border: var(--rule);
+    --input: var(--rule-strong);
+    --ring: var(--gold);
+  }
+}
+
+.dark {
+  --paper: #0d1512;
+  --paper-elevated: #13201b;
+  --paper-muted: #192923;
+  --ink: #efece4;
+  --ink-muted: #aab6b0;
+  --forest: #1f3a33;
+  --forest-deep: #09100e;
+  --solar: #4e9883;
+  --solar-ink: #72baa5;
+  --gold: #e5b75c;
+  --sun-gold: #e5b75c;
+  --gold-ink: #e5b75c;
+  --gold-glow: rgba(229, 183, 92, 0.18);
+  --terracotta: #d96b60;
+  --terracotta-ink: #f0948b;
+  --rule: rgba(239, 236, 228, 0.14);
+  --rule-strong: rgba(239, 236, 228, 0.28);
+  --hero-sky-start: #091310;
+  --hero-sky-end: #1c2219;
+  --skyline-stroke: #6ca895;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper-elevated);
+  --card-foreground: var(--ink);
+  --popover: var(--paper-elevated);
+  --popover-foreground: var(--ink);
+  --primary: #e5b75c;
+  --primary-foreground: #0d1512;
+  --secondary: var(--paper-muted);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-muted);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--gold);
+  --accent-foreground: #0d1512;
+  --destructive: var(--terracotta);
+  --destructive-foreground: #0d1512;
+  --border: var(--rule);
+  --input: var(--rule-strong);
+  --ring: var(--gold);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-paper: var(--paper);
+  --color-paper-elevated: var(--paper-elevated);
+  --color-paper-muted: var(--paper-muted);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-forest: var(--forest);
+  --color-forest-deep: var(--forest-deep);
+  --color-solar: var(--solar);
+  --color-solar-ink: var(--solar-ink);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-ink: var(--terracotta-ink);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-padding-top: 5.5rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-feature-settings: "ss01" on, "cv01" on;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--gold);
+    color: #142822;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background-color: var(--forest);
+  color: #f6f3ec;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid var(--gold);
+}
+
+.skip-link:focus {
+  left: 0.75rem;
+}
+
+/* Editorial typography helpers — Instrument Serif is always regular 400 */
+.font-editorial {
+  font-family: var(--font-serif);
+  font-weight: 400 !important;
+  letter-spacing: -0.025em;
+}
+
+.tabular-nums-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hero sky transition driven by numeric CSS variable --hero-sky-t (0 = dawn, 1 = midday/dusk) */
+.hero-sky-bg {
+  background-color: var(--paper);
+  background-color: color-mix(
+    in srgb,
+    var(--hero-sky-end) calc(var(--hero-sky-t, 0) * 100%),
+    var(--hero-sky-start)
+  );
+}
+
+/* Hero load reveal animations (SSR-friendly, skippable via data-hero-intro="skip") */
+@keyframes heroLineReveal {
+  0% {
+    opacity: 0.01;
+    transform: translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroUnderlineDraw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pulseGoldDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+.hero-line-1 {
+  animation: heroLineReveal 680ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+.hero-line-2 {
+  animation: heroLineReveal 680ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.hero-underline-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: heroUnderlineDraw 720ms cubic-bezier(0.22, 1, 0.36, 1) 520ms forwards;
+}
+
+.hero-gold-dot {
+  animation: pulseGoldDot 2.6s ease-in-out infinite;
+}
+
+[data-hero-intro="skip"] .hero-line-1,
+[data-hero-intro="skip"] .hero-line-2 {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+[data-hero-intro="skip"] .hero-underline-path {
+  animation: none !important;
+  stroke-dashoffset: 0 !important;
+}
+
+/* Subtle underline-draw on links (does not override flex/inline-flex display) */
+.link-underline {
+  position: relative;
+  text-decoration: none;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Dark-mode warm gold accent glow helper */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .dark-gold-glow {
+    box-shadow: 0 0 36px -8px var(--gold-glow);
+  }
+}
+
+.dark .dark-gold-glow {
+  box-shadow: 0 0 36px -8px var(--gold-glow);
+}
+
+/* Respect prefers-reduced-motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .hero-line-1,
+  .hero-line-2,
+  .hero-gold-dot {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-underline-path {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
