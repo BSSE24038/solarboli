@@ -32,8 +32,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command:
-      'node -e "require(\'fs\').rmSync(\'.next\',{recursive:true,force:true})" && npm run build && npm run start -- -p 3100',
+    command: "npm run build && npm run start -- -p 3100",
     url: "http://127.0.0.1:3100",
     reuseExistingServer: false,
     timeout: 180 * 1000,

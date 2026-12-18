@@ -12,7 +12,6 @@ async function startNextServer(
     NEXT_PUBLIC_SITE_URL: `http://127.0.0.1:${port}`,
   };
 
-  // Explicitly clear Supabase and E2E mock variables unless overridden
   delete childEnv.NEXT_PUBLIC_SUPABASE_URL;
   delete childEnv.SUPABASE_SERVICE_ROLE_KEY;
   delete childEnv.E2E_MOCK_DB;
@@ -189,7 +188,7 @@ test.describe("SOLARBOLI_DEMO_MODE=1 (no Supabase env, no E2E mock)", () => {
   });
 });
 
-test.describe("Non-demo mode without Supabase env vars", () => {
+test.describe("Zero-env deploy & strict non-demo error fallback", () => {
   const NO_ENV_URL = "http://127.0.0.1:3102";
   let noEnvProc: ChildProcess | undefined;
   let noEnvLogs: string[] = [];
@@ -206,7 +205,7 @@ test.describe("Non-demo mode without Supabase env vars", () => {
     await stopServer(noEnvProc);
   });
 
-  test("form submit shows friendly error while preserving data", async ({
+  test("strict SOLARBOLI_DEMO_MODE=0 without Supabase keys shows friendly error while preserving data", async ({
     page,
   }) => {
     await page.goto(`${NO_ENV_URL}/installers`);
@@ -236,5 +235,52 @@ test.describe("Non-demo mode without Supabase env vars", () => {
     expect(noEnvLogs.join("")).toContain(
       "Supabase env missing and demo mode off: set SOLARBOLI_DEMO_MODE=1 or add Supabase keys",
     );
+  });
+
+  test("Vercel-style zero env vars succeeds on /request and /installers with Submitted successfully", async ({
+    page,
+  }) => {
+    const started = await startNextServer(3105, {});
+    try {
+      // /request
+      await page.goto("http://127.0.0.1:3105/request");
+      await page.waitForTimeout(3300);
+      await page.getByLabel(/Area or housing society/i).fill("Central Lahore");
+      await page.getByRole("button", { name: /^Next$/i }).click();
+      await page.getByLabel(/I own this house/i).check();
+      await page.getByRole("button", { name: /^Next$/i }).click();
+      await page.getByLabel(/Average monthly electricity bill/i).fill("35000");
+      await page.getByRole("button", { name: /^Next$/i }).click();
+      await page.getByRole("button", { name: /^Next$/i }).click();
+      await page.getByLabel(/WhatsApp number/i).fill("03001234567");
+      await page.getByLabel(/I agree to be contacted on WhatsApp/i).check();
+      await page.getByRole("button", { name: /Submit request/i }).click();
+      await expect(
+        page.getByRole("status").getByRole("heading", {
+          name: /^Submitted successfully\.$/i,
+        }),
+      ).toBeVisible();
+
+      // /installers
+      await page.goto("http://127.0.0.1:3105/installers");
+      await page.waitForTimeout(3300);
+      await page.getByLabel(/Company name/i).fill("Zero Env Solar Co");
+      await page.getByLabel(/Contact person name/i).fill("Usman Ali");
+      await page.getByLabel(/WhatsApp number/i).fill("03001234567");
+      await page.getByLabel(/Areas of Lahore served/i).fill("South Lahore");
+      await page.getByLabel(/Approximate installs per month/i).fill("4");
+      await page.getByLabel(/I confirm these details are accurate/i).check();
+      await page
+        .getByRole("button", { name: /Submit installer application/i })
+        .click();
+
+      await expect(
+        page.getByRole("status").getByRole("heading", {
+          name: /^Submitted successfully\.$/i,
+        }),
+      ).toBeVisible();
+    } finally {
+      await stopServer(started.proc);
+    }
   });
 });
